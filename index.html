@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Normal SIP vs Step-Up SIP – FinTrust Creations</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<style>
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  padding:16px;
+  background:#f4f6f8;
+  font-family:Arial, sans-serif;
+}
+
+.card{
+  max-width:520px;
+  margin:auto;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,.08);
+  padding:20px;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:15px;
+}
+
+.logo{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:#18a873;
+  color:#fff;
+  font-weight:bold;
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.brand-name{
+  font-size:22px;
+  font-weight:700;
+  color:#18a873;
+}
+
+.tool-name{
+  font-size:13px;
+  color:#666;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  font-size:14px;
+  border:1px solid #ccc;
+  border-radius:8px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  font-size:15px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.calc{ background:#2e7d32; color:#fff; }
+.reset{ background:#9e9e9e; color:#fff; }
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
+
+th, td{
+  border:1px solid #ddd;
+  padding:8px;
+  font-size:13px;
+  text-align:right;
+}
+
+th{
+  background:#e8f5e9;
+  color:#2e7d32;
+  text-align:center;
+}
+
+td:first-child{
+  text-align:center;
+}
+
+.share{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+
+.whatsapp{ background:#25D366; color:#fff; }
+.email{ background:#1976d2; color:#fff; }
+
+.footer{
+  text-align:center;
+  font-size:12px;
+  color:#777;
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <div class="logo">FC</div>
+    <div>
+      <div class="brand-name">FinTrust Creations</div>
+      <div class="tool-name">Normal SIP vs Step-Up SIP</div>
+    </div>
+  </div>
+
+  <input id="sip" type="number" placeholder="Monthly SIP Amount">
+  <input id="step" type="number" placeholder="Annual Step-Up % (e.g. 5)">
+  <input id="cagr" type="number" placeholder="Expected CAGR %">
+  <input id="years" type="number" placeholder="Years to Invest (e.g. 15)">
+
+  <button class="calc" onclick="calculate()">Compare SIP</button>
+  <button class="reset" onclick="resetAll()">Reset</button>
+
+  <div id="output"></div>
+
+  <div class="share">
+    <button class="whatsapp" onclick="shareWhatsApp()">WhatsApp</button>
+    <button class="email" onclick="shareEmail()">Email</button>
+  </div>
+
+  <div class="footer">
+    © <span id="year"></span> FinTrust Creations · For illustration only
+  </div>
+
+</div>
+
+<script>
+document.getElementById("year").innerText = new Date().getFullYear();
+let shareText = "";
+
+function formatRs(num){
+  return "Rs. " + Number(num).toLocaleString("en-IN");
+}
+
+function futureValueNormal(monthly, years, rate){
+  let total = 0;
+  for(let y=1; y<=years; y++){
+    total += monthly * 12 * Math.pow(1 + rate/100, years - y + 1);
+  }
+  return total;
+}
+
+function futureValueStepUp(monthly, years, step, rate){
+  let total = 0;
+  for(let y=1; y<=years; y++){
+    let yearlySip = monthly * Math.pow(1 + step/100, y-1) * 12;
+    total += yearlySip * Math.pow(1 + rate/100, years - y + 1);
+  }
+  return total;
+}
+
+function totalInvested(monthly, years){
+  return monthly * 12 * years;
+}
+
+function calculate(){
+  const sip   = Number(document.getElementById("sip").value);
+  const step  = Number(document.getElementById("step").value);
+  const rate  = Number(document.getElementById("cagr").value);
+  const years = Number(document.getElementById("years").value);
+
+  if(!sip || !step || !rate || !years){
+    alert("Please fill all fields");
+    return;
+  }
+
+  let html = `
+  <table>
+    <tr>
+      <th>Year</th>
+      <th>Total Invested</th>
+      <th>Normal SIP</th>
+      <th>Step-Up SIP</th>
+    </tr>`;
+
+  shareText =
+`Normal SIP vs Step-Up SIP
+
+Monthly SIP: Rs. ${sip}
+Step-Up: ${step}%
+Expected CAGR: ${rate}%
+Investment Period: ${years} Years
+
+`;
+
+  for(let y=1; y<=years; y++){
+    const invested = totalInvested(sip, y);
+    const normal   = futureValueNormal(sip, y, rate);
+    const stepup   = futureValueStepUp(sip, y, step, rate);
+
+    html += `
+    <tr>
+      <td>${y}Y</td>
+      <td>${formatRs(invested)}</td>
+      <td>${formatRs(normal.toFixed(0))}</td>
+      <td>${formatRs(stepup.toFixed(0))}</td>
+    </tr>`;
+
+    shareText += `${y}Y | Invested: ${formatRs(invested)} | Normal: ${formatRs(normal.toFixed(0))}, Step-Up: ${formatRs(stepup.toFixed(0))}\n`;
+  }
+
+  html += `</table>`;
+  shareText += `\n-- FinTrust Creations`;
+
+  document.getElementById("output").innerHTML = html;
+}
+
+function resetAll(){
+  document.querySelectorAll("input").forEach(i => i.value = "");
+  document.getElementById("output").innerHTML = "";
+  shareText = "";
+}
+
+function shareWhatsApp(){
+  if(!shareText){ alert("Calculate first"); return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(shareText));
+}
+
+function shareEmail(){
+  if(!shareText){ alert("Calculate first"); return; }
+  window.location.href =
+    "mailto:?subject=Normal SIP vs Step-Up SIP&body=" +
+    encodeURIComponent(shareText);
+}
+</script>
+
+<!-- BACK BUTTON - LEFT ARROW (Same style as scroll top) -->
+<style>
+#backBtn {
+  position: fixed;
+  left: 20px;
+  bottom: 25px;
+  width: 55px;
+  height: 55px;
+  background-color: #f2f2f2;  /* off-white */
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+#backBtn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #000000;      /* BLACK arrow */
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hover effect */
+#backBtn:hover {
+  background-color: #e6e6e6;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+</style>
+
+<a href="https://rethna1.github.io/fintrust130/" id="backBtn" title="Back">
+  <svg viewBox="0 0 24 24">
+    <!-- LEFT POINTING ARROW (same style as scroll button) -->
+    <path d="M15 6l-6 6 6 6" />
+  </svg>
+</a>
+
+</body>
+</html>
